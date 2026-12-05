@@ -7,7 +7,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('app:delete-admin {email? : L\'adresse e-mail de l\'utilisateur à supprimer}')]
+#[Signature('app:delete-user {email? : L\'adresse e-mail de l\'utilisateur à supprimer}')]
 #[Description('Delete a user account by email')]
 class DeleteUser extends Command
 {
