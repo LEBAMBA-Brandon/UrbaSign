@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 
 #[Signature('app:delete-admin {email? : L\'adresse e-mail de l\'utilisateur à supprimer}')]
 #[Description('Delete a user account by email')]
-class DeleteUser extends Command
+class DeleteAdmin extends Command
 {
     public function handle(): int
     {
