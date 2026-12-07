@@ -291,6 +291,9 @@ class CarteController extends GetxController {
       // reçus (un Map par id pour ne pas avoir de doublons).
       final parId = <int, Quartier>{
         for (final signalement in signalements)
+          // La clé (quartier.id) dépend de la valeur : le `?` proposé par le
+          // lint ne peut pas s'appliquer ici (c'est ce qui avait cassé la ligne).
+          // ignore: use_null_aware_elements
           if (signalement.quartier case final quartier?) quartier.id: quartier,
       };
       quartiers.assignAll(
