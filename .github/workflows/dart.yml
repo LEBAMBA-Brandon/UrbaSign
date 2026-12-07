@@ -17,6 +17,12 @@ jobs:
       - name: Récupérer le code
         uses: actions/checkout@v4
 
+      - name: Installer Java 21 (requis par jvmToolchain(21))
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
       - name: Installer Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -39,6 +45,9 @@ jobs:
         with:
           name: web-${{ github.ref_name }}
           path: build/web/
+
+      - name: Construire l'APK Android
+        run: flutter build apk --release
 
       - name: Conserver l’APK comme artifact
         uses: actions/upload-artifact@v4
