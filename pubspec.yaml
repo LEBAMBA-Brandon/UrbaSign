@@ -39,7 +39,9 @@ dependencies:
   geolocator: ^14.1.2
   get: ^4.7.3
   get_storage: ^2.1.1
-  flutter_map: ^8.3.2
+  # Bloqué sous 8.4.0 : flutter_map 8.4 ajoute Marker.useDimensionsInMeters,
+  # que flutter_map_marker_cluster 8.2.2 n'implémente pas (erreur de compilation).
+  flutter_map: '>=8.3.2 <8.4.0'
   flutter_map_marker_cluster: ^8.2.2
   latlong2: ^0.9.1
   flutter_localizations:
