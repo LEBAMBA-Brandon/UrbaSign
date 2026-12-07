@@ -13,7 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Railway place l'API derrière un proxy HTTPS : sans ça, Laravel
+        // croit être en http et génère des URL de photos en http://
+        // (bloquées par Android, qui refuse le http non chiffré).
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
