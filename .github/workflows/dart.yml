@@ -39,6 +39,22 @@ jobs:
       - name: Construire l'application Web
         run: flutter build web
 
+      - name: Déployer le web sur Vercel (production)
+        if: github.event_name == 'push'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_MONO }}
+        run: |
+          # Format "Build Output API" : Vercel sert ces fichiers tels quels,
+          # sans rien recompiler (Flutter n'est pas installé chez Vercel).
+          mkdir -p .vercel/output/static
+          cp -r build/web/. .vercel/output/static/
+          # Toutes les routes renvoient vers index.html : les liens directs
+          # (ex : /signalement/5) sont gérés par le routeur GetX.
+          printf '%s' '{"version":3,"routes":[{"handle":"filesystem"},{"src":"/(.*)","dest":"/index.html"}]}' > .vercel/output/config.json
+          npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
       - name: Publier le build Web comme artefact
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
