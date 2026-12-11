@@ -103,6 +103,10 @@ chmod 440 /etc/sudoers.d/urbasign-deploy
 if [[ ! -d $DOSSIER/.git ]]; then
   install -d -o "$UTILISATEUR_DEPLOY" -g www-data "$DOSSIER"
   sudo -u "$UTILISATEUR_DEPLOY" git clone --branch "$BRANCHE" "$DEPOT" "$DOSSIER"
+else
+  # Script relancé : on récupère la dernière version du code (et de deploy/).
+  sudo -u "$UTILISATEUR_DEPLOY" git -C "$DOSSIER" fetch --prune origin "$BRANCHE"
+  sudo -u "$UTILISATEUR_DEPLOY" git -C "$DOSSIER" reset --hard "origin/$BRANCHE"
 fi
 
 # -----------------------------------------------------------------------------
