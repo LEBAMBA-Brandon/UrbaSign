@@ -6,7 +6,7 @@
 /// `flutter run --dart-define=API_URL=http://10.0.2.2:8000/api`
 abstract final class ApiConfig {
   static const String _urlProduction =
-      'https://urbasign-production.up.railway.app/api';
+      'https://api.77-216-241-18.sslip.io/api';
 
   /// Adresse passée avec `--dart-define=API_URL=...` (vide si non fournie).
   static const String _urlPersonnalisee = String.fromEnvironment('API_URL');
