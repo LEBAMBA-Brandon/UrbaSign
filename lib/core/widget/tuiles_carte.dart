@@ -13,7 +13,7 @@ class TuilesCarte extends StatelessWidget {
 
   static const String _adresseTuiles =
       'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-  static const String _identifiantApp = 'com.example.mono';
+  static const String _identifiantApp = 'com.urbasign.mono';
 
   @override
   Widget build(BuildContext context) {

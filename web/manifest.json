@@ -1,11 +1,11 @@
 {
-    "name": "urbasign",
-    "short_name": "urbasign",
+    "name": "Mono",
+    "short_name": "Mono",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F9A825",
     "theme_color": "#F9A825",
-    "description": "A new Flutter project.",
+    "description": "Suivi et gestion des signalements urbains.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -64,8 +64,30 @@ jobs:
           name: web-${{ github.ref_name }}
           path: build/web/
 
+      # La clé vient des secrets GitHub. Si elle manque, l'APK est construit avec
+      # la clé debug et n'est PAS publié dans une Release.
+      - name: Préparer la clé de signature
+        id: signature
+        if: github.event_name == 'push'
+        env:
+          CLE_BASE64: ${{ secrets.MONO_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$CLE_BASE64" ]; then
+            echo "::warning::Secret MONO_KEYSTORE_BASE64 absent : APK non publié."
+            echo "prete=false" >> "$GITHUB_OUTPUT"
+          else
+            printf '%s' "$CLE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "prete=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # build-number = versionCode : il doit augmenter à chaque mise à jour.
       - name: Construire l'APK Android
-        run: flutter build apk --release
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.MONO_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.MONO_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.MONO_KEY_PASSWORD }}
+        run: flutter build apk --release --build-number=${{ github.run_number }}
 
       - name: Renommer l'APK
         run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/mono.apk
@@ -79,7 +101,7 @@ jobs:
       # Publie l'APK tel quel (pas de zip) dans une Release GitHub publique :
       # il se télécharge et s'installe directement depuis le téléphone.
       - name: Publier l'APK dans une Release GitHub
-        if: github.event_name == 'push'
+        if: steps.signature.outputs.prete == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: mono-build-${{ github.run_number }}

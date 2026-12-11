@@ -1,4 +1,4 @@
-package com.example.mono
+package com.urbasign.mono
 
 import io.flutter.embedding.android.FlutterActivity
 
