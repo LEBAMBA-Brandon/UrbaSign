@@ -7,7 +7,8 @@ on:
     branches: ["tala"]
 
 permissions:
-  contents: read
+  # write : nécessaire pour créer la Release GitHub contenant l'APK.
+  contents: write
 
 jobs:
   analyze-and-build:
@@ -66,8 +67,27 @@ jobs:
       - name: Construire l'APK Android
         run: flutter build apk --release
 
+      - name: Renommer l'APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/tala.apk
+
       - name: Conserver l’APK comme artifact
         uses: actions/upload-artifact@v4
         with:
           name: android-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+
+      # Publie l'APK tel quel (pas de zip) dans une Release GitHub publique :
+      # il se télécharge et s'installe directement depuis le téléphone.
+      - name: Publier l'APK dans une Release GitHub
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tala-build-${{ github.run_number }}
+          name: Tala (build ${{ github.run_number }})
+          target_commitish: ${{ github.sha }}
+          # tala et mono partagent le dépôt : aucune ne prend le badge « Latest ».
+          make_latest: false
+          body: |
+            APK Android de Tala, construit depuis le commit ${{ github.sha }}.
+            Si l'installation échoue, désinstaller d'abord l'ancienne version.
+          files: build/app/outputs/flutter-apk/tala.apk
