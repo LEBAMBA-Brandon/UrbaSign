@@ -1,4 +1,4 @@
-package com.example.tala
+package com.urbasign.tala
 
 import io.flutter.embedding.android.FlutterActivity
 

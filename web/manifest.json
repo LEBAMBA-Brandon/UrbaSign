@@ -1,11 +1,11 @@
 {
-    "name": "urbacollector",
-    "short_name": "urbacollector",
+    "name": "Tala",
+    "short_name": "Tala",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#35833d",
     "theme_color": "#35833d",
-    "description": "A new Flutter project.",
+    "description": "Signalez les problèmes de la ville : voirie, ordures, éclairage, caniveaux.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

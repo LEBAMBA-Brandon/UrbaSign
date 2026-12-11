@@ -14,7 +14,7 @@ class TuilesCarte extends StatelessWidget {
   static const String _adresseTuiles =
       'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   /// ⚠️ Mets ici le `applicationId` de android/app/build.gradle.kts.
-  static const String _identifiantApp = 'com.example.tala';
+  static const String _identifiantApp = 'com.urbasign.tala';
 
   @override
   Widget build(BuildContext context) {

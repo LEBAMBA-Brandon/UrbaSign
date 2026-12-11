@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,8 +7,23 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Clé de signature, lue dans cet ordre :
+//  1. variables d'environnement ANDROID_* (GitHub Actions, depuis les secrets) ;
+//  2. android/key.properties (PC du développeur, ignoré par git).
+// Sans clé, le build utilise la clé debug : utile pour tester, à ne pas publier.
+val proprietesCle = Properties().apply {
+    val fichier = rootProject.file("key.properties")
+    if (fichier.exists()) fichier.inputStream().use { load(it) }
+}
+
+fun reglageCle(variable: String, propriete: String): String? =
+    System.getenv(variable)?.takeIf { it.isNotBlank() }
+        ?: proprietesCle.getProperty(propriete)?.takeIf { it.isNotBlank() }
+
+val cheminCle = reglageCle("ANDROID_KEYSTORE_PATH", "storeFile")
+
 android {
-    namespace = "com.example.tala"
+    namespace = "com.urbasign.tala"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,8 +33,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.tala"
+        applicationId = "com.urbasign.tala"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -26,11 +42,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (cheminCle != null) {
+            create("release") {
+                storeFile = rootProject.file(cheminCle)
+                storePassword = reglageCle("ANDROID_KEYSTORE_PASSWORD", "storePassword")
+                keyAlias = reglageCle("ANDROID_KEY_ALIAS", "keyAlias")
+                keyPassword = reglageCle("ANDROID_KEY_PASSWORD", "keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(
+                if (cheminCle != null) "release" else "debug",
+            )
         }
     }
 }
