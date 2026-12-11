@@ -59,3 +59,35 @@ jobs:
 
       - name: Exécuter les tests
         run: php artisan test
+
+  # Déploiement continu sur le VPS : seulement après un push sur
+  # api-laravel ET si les tests passent.
+  deploy:
+    needs: tests
+    if: github.event_name == 'push' && vars.DEPLOY_VPS == 'true'
+    runs-on: ubuntu-latest
+    # Un seul déploiement à la fois ; un nouveau push n'annule pas celui en cours.
+    concurrency:
+      group: deploy-vps
+      cancel-in-progress: false
+
+    steps:
+      - name: Déployer sur le VPS via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: deploy
+          key: ${{ secrets.VPS_SSH_KEY }}
+          # Empreinte du serveur : empêche l'envoi vers une machine usurpée.
+          fingerprint: ${{ secrets.VPS_FINGERPRINT }}
+          script: bash /var/www/urbasign/deploy/deploy.sh
+
+      - name: Vérifier que l'API répond
+        run: |
+          for essai in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "${{ secrets.API_URL }}/signalements")
+            echo "Tentative $essai : HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 5
+          done
+          echo "L'API ne répond pas après le déploiement." && exit 1

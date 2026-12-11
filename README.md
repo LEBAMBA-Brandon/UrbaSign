@@ -78,20 +78,47 @@ L'API est disponible sur `http://localhost:8000/api`.
 
 > Pour le collecteur nous nous l’avons directement créer depuis le test de l’API et non en dure.
 
-### Créer le premier administrateur en production
+## Production (VPS)
 
-Le compte ci-dessus vient du seeder de développement : il n'est pas forcément
-présent dans la base Railway. En production, ouvre le shell du service API
-Railway et lance :
+L'API de production tourne sur un VPS (Nginx + PHP-FPM + PostgreSQL),
+à l'adresse `https://api.77-216-241-18.sslip.io/api`.
+
+> Elle était auparavant sur Railway, dont le disque est éphémère : chaque
+> redéploiement effaçait `storage/app/public`, donc les photos des
+> signalements renvoyaient 404. Sur le VPS, le disque est persistant.
+
+### Installation initiale (une seule fois, sur le VPS)
 
 ```bash
-php artisan app:create-admin
+curl -fsSLO https://raw.githubusercontent.com/LEBAMBA-Brandon/UrbaSign/api-laravel/deploy/setup-vps.sh
+sudo DOMAINE=api.77-216-241-18.sslip.io EMAIL=votre@email.com bash setup-vps.sh
+```
+
+### Déploiement continu (GitHub Actions)
+
+Chaque push sur `api-laravel` lance les tests puis, s'ils passent,
+`deploy/deploy.sh` sur le VPS. Secrets à créer dans le dépôt GitHub
+(*Settings → Secrets and variables → Actions*), puis créer la variable `DEPLOY_VPS` = `true` pour activer le déploiement :
+
+| Secret | Valeur |
+|---|---|
+| `VPS_HOST` | `77.216.241.18` |
+| `VPS_SSH_KEY` | Clé privée dont la clé publique est dans `/home/deploy/.ssh/authorized_keys` |
+| `VPS_FINGERPRINT` | Résultat de `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub \| awk '{print $2}'` sur le VPS |
+| `API_URL` | `https://api.77-216-241-18.sslip.io/api` |
+
+### Créer le premier administrateur en production
+
+Le compte ci-dessus vient du seeder de développement : il n'est pas présent
+dans la base de production. Sur le VPS, lance :
+
+```bash
+cd /var/www/urbasign && sudo -u deploy php artisan app:create-admin
 ```
 
 La commande demande le nom, le prénom, l'adresse e-mail et le mot de passe de
 façon interactive. Le mot de passe est masqué et doit contenir au moins
-12 caractères. Elle crée un compte administrateur dans la base configurée pour
-le service Railway.
+12 caractères.
 
 Ne lance pas `php artisan migrate:fresh --seed` en production : `migrate:fresh`
 efface les tables et les données existantes, et le seeder crée un compte de test
