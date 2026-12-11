@@ -142,14 +142,32 @@ sudo -u "$UTILISATEUR_DEPLOY" php artisan storage:link --force
 sudo -u "$UTILISATEUR_DEPLOY" php artisan optimize
 
 # -----------------------------------------------------------------------------
-etape "5/6 Nginx + HTTPS"
-sed -e "s|__DOMAINE__|$DOMAINE|g" -e "s|__PHP_VERSION__|$PHP_VERSION|g" "$DOSSIER/deploy/nginx-urbasign.conf" > /etc/nginx/sites-available/urbasign
-ln -sf /etc/nginx/sites-available/urbasign /etc/nginx/sites-enabled/urbasign
-rm -f /etc/nginx/sites-enabled/default
-nginx -t
-systemctl reload nginx "php$PHP_VERSION-fpm"
+remplacer() { sed -e "s|__DOMAINE__|$DOMAINE|g" -e "s|__PHP_VERSION__|$PHP_VERSION|g" "$1"; }
+systemctl restart "php$PHP_VERSION-fpm"
 
-certbot --nginx -d "$DOMAINE" --non-interactive --agree-tos -m "$EMAIL" --redirect
+if systemctl is-active --quiet caddy; then
+  # Caddy occupe déjà les ports 80/443 (autres sites) : on lui ajoute l'API
+  # dans un fichier séparé, sans modifier les sites existants.
+  etape "5/6 Caddy + HTTPS (Caddy déjà présent sur le serveur)"
+  systemctl disable --now nginx 2>/dev/null || true
+  # Caddy doit pouvoir lire le socket PHP-FPM (groupe www-data).
+  usermod -aG www-data caddy
+  install -d /etc/caddy/sites
+  remplacer "$DOSSIER/deploy/caddy-urbasign.caddy" > /etc/caddy/sites/urbasign.caddy
+  grep -qF 'import /etc/caddy/sites/*.caddy' /etc/caddy/Caddyfile || printf '\nimport /etc/caddy/sites/*.caddy\n' >> /etc/caddy/Caddyfile
+  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+  # Redémarrage (et non reload) pour que Caddy prenne son nouveau groupe.
+  systemctl restart caddy
+else
+  etape "5/6 Nginx + HTTPS"
+  remplacer "$DOSSIER/deploy/nginx-urbasign.conf" > /etc/nginx/sites-available/urbasign
+  ln -sf /etc/nginx/sites-available/urbasign /etc/nginx/sites-enabled/urbasign
+  rm -f /etc/nginx/sites-enabled/default
+  nginx -t
+  systemctl enable --now nginx
+  systemctl reload nginx
+  certbot --nginx -d "$DOMAINE" --non-interactive --agree-tos -m "$EMAIL" --redirect
+fi
 
 # -----------------------------------------------------------------------------
 etape "6/6 Terminé"

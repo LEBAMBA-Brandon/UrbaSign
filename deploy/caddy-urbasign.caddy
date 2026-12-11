@@ -1,0 +1,28 @@
+# Site Caddy de l'API UrbaSign (utilisé quand Caddy occupe déjà les ports 80/443).
+# __DOMAINE__ et __PHP_VERSION__ sont remplacés par setup-vps.sh.
+# Caddy obtient et renouvelle seul le certificat HTTPS (pas besoin de Certbot).
+
+__DOMAINE__ {
+	root * /var/www/urbasign/public
+	encode zstd gzip
+
+	# Photo limitée à 1 Mo côté Laravel : 10 Mo de marge pour le formulaire.
+	request_body {
+		max_size 10MB
+	}
+
+	# Photos des signalements : en-tête CORS pour les apps web Flutter (Vercel).
+	@photos path /storage/*
+	header @photos {
+		Access-Control-Allow-Origin "*"
+		Cache-Control "public, max-age=2592000, immutable"
+	}
+
+	# Fichiers cachés (.env, .git…) jamais servis.
+	@caches path /.*
+	respond @caches 404
+
+	header -Server
+	php_fastcgi unix//run/php/php__PHP_VERSION__-fpm.sock
+	file_server
+}
