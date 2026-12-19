@@ -135,31 +135,36 @@ class _ZoneHaute extends GetView<CarteController> {
           controller.erreur.value == null &&
           controller.signalements.isEmpty;
 
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          BarreRecherche(
-            controleur: controller.champRecherche,
-            focusNode: controller.focusRecherche,
-            onChanged: controller.surSaisie,
-            onSubmitted: controller.validerRecherche,
-            onEffacer: controller.effacerRecherche,
-            // Recherche ouverte → flèche retour à la place du logo.
-            onRetour: ouverte ? controller.fermerRecherche : null,
-            enRecherche: controller.rechercheEnCours.value,
-          ),
-          const SizedBox(height: AppEspacements.s),
-          if (ouverte)
-            PanneauSuggestions(hauteurMax: hauteurSuggestions)
-          else ...[
-            const BarreFiltres(),
-            if (controller.chargement.value)
-              const _BarreProgression()
-            else if (rienATrouver)
-              _BulleAucunSignalement(filtre: controller.libelleFiltreActif),
+      // Sur le web, un appui HORS du champ lui retire le focus, ce qui ferme
+      // les suggestions avant qu'elles reçoivent l'appui. TextFieldTapRegion
+      // indique que toute cette zone fait partie du champ de recherche.
+      return TextFieldTapRegion(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BarreRecherche(
+              controleur: controller.champRecherche,
+              focusNode: controller.focusRecherche,
+              onChanged: controller.surSaisie,
+              onSubmitted: controller.validerRecherche,
+              onEffacer: controller.effacerRecherche,
+              // Recherche ouverte → flèche retour à la place du logo.
+              onRetour: ouverte ? controller.fermerRecherche : null,
+              enRecherche: controller.rechercheEnCours.value,
+            ),
+            const SizedBox(height: AppEspacements.s),
+            if (ouverte)
+              PanneauSuggestions(hauteurMax: hauteurSuggestions)
+            else ...[
+              const BarreFiltres(),
+              if (controller.chargement.value)
+                const _BarreProgression()
+              else if (rienATrouver)
+                _BulleAucunSignalement(filtre: controller.libelleFiltreActif),
+            ],
           ],
-        ],
+        ),
       );
     });
   }
