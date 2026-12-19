@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:tala/data/models/json_parser.dart';
 import 'package:tala/data/services/api_config.dart';
 import 'package:tala/data/services/api_exception.dart';
@@ -198,10 +199,7 @@ class ApiClient {
         ...champs,
         for (final MapEntry(key: champ, value: cheminFichier)
             in fichiers.entries)
-          champ: await MultipartFile.fromFile(
-            cheminFichier,
-            filename: cheminFichier.split(RegExp(r'[/\\]')).last,
-          ),
+          champ: await _lireFichier(cheminFichier),
       });
     } catch (erreur) {
       // Le fichier a disparu (cache vidé…) ou n'est pas lisible.
@@ -229,6 +227,23 @@ class ApiClient {
   // =====================================================================
   //  OUTILS INTERNES
   // =====================================================================
+
+  /// Prépare un fichier pour l'envoi.
+  /// - Téléphone : lu sur le disque au fil de l'envoi.
+  /// - Web : pas d'accès au disque, on lit le contenu de l'adresse `blob:`
+  ///   (qui n'a pas de vrai nom de fichier).
+  Future<MultipartFile> _lireFichier(String chemin) async {
+    if (kIsWeb) {
+      return MultipartFile.fromBytes(
+        await XFile(chemin).readAsBytes(),
+        filename: 'photo.jpg',
+      );
+    }
+    return MultipartFile.fromFile(
+      chemin,
+      filename: chemin.split(RegExp(r'[/\\]')).last,
+    );
+  }
 
   /// Lance la requête et convertit TOUTE erreur dio en [ApiException].
   /// Écrit une seule fois au lieu d'un try/catch dans chaque méthode.

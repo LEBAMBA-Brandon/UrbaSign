@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:tala/core/theme/app_dimensions.dart';
 import 'package:tala/core/theme/app_icons.dart';
@@ -13,8 +14,9 @@ import 'package:tala/data/models/photo_signalement.dart';
 /// - Photo prise → aperçu + poids ("320 Ko") + bouton "Reprendre".
 /// - [erreur] → cadre et message en rouge.
 ///
-/// ⚠️ `Image.file` lit un fichier du téléphone : tala est une app mobile
-/// (Android/iOS), ce widget ne marche pas sur le web.
+/// Sur téléphone, la photo est un fichier (`FileImage`). Dans un navigateur,
+/// il n'y a pas de fichier : `chemin` est une adresse temporaire `blob:`,
+/// lue avec `NetworkImage`.
 class ApercuPhoto extends StatelessWidget {
   const ApercuPhoto({
     super.key,
@@ -121,19 +123,24 @@ class ApercuPhoto extends StatelessWidget {
     );
   }
 
+  ImageProvider<Object> _source(PhotoSignalement photo) =>
+      kIsWeb ? NetworkImage(photo.chemin) : FileImage(File(photo.chemin));
+
   Widget _image(BuildContext context, PhotoSignalement photo) {
     final schema = context.schema;
     return LayoutBuilder(
       builder: (context, contraintes) => Stack(
         fit: StackFit.expand,
         children: [
-          Image.file(
-            File(photo.chemin),
-            fit: BoxFit.cover,
+          Image(
             // Décodée à la taille affichée : économise la mémoire.
-            cacheWidth: (contraintes.maxWidth *
-                    MediaQuery.devicePixelRatioOf(context))
-                .round(),
+            image: ResizeImage(
+              _source(photo),
+              width: (contraintes.maxWidth *
+                      MediaQuery.devicePixelRatioOf(context))
+                  .round(),
+            ),
+            fit: BoxFit.cover,
             semanticLabel: 'Photo du signalement',
             errorBuilder: (context, erreur, trace) => Center(
               child: Icon(
