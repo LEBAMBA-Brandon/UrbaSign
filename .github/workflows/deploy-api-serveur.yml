@@ -1,0 +1,45 @@
+name: Déployer l'API sur le serveur
+
+# Déclenché à chaque push sur api-laravel (ou à la main depuis l'onglet Actions).
+on:
+  push:
+    branches: ["api-laravel"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api-serveur
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Préparer la connexion SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.SRV_SSH_KEY }}" > ~/.ssh/id_ci
+          chmod 600 ~/.ssh/id_ci
+          printf '%s\n' "${{ secrets.SRV_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Mettre à jour et redémarrer l'API
+        run: |
+          ssh -i ~/.ssh/id_ci -o IdentitiesOnly=yes root@${{ secrets.SRV_HOST }} 'bash -s' <<'REMOTE'
+          set -eu
+          cd /opt/urbasign/src
+          git fetch --depth 1 origin api-laravel < /dev/null
+          git reset --hard FETCH_HEAD < /dev/null
+          cd /opt/urbasign
+          docker compose build app < /dev/null
+          docker compose run --rm -T --no-deps app php artisan migrate --force < /dev/null
+          docker compose up -d --remove-orphans < /dev/null
+          for essai in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3003/api/signalements || true)
+            echo "Tentative $essai : HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 5
+          done
+          echo "L'API ne répond pas après le déploiement." && exit 1
+          REMOTE
