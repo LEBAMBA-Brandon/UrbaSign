@@ -1,0 +1,49 @@
+name: Déployer tala (web) sur le serveur
+
+# Déclenché à chaque push sur la branche tala (ou à la main depuis l'onglet Actions).
+on:
+  push:
+    branches: ["tala"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-web-tala
+  cancel-in-progress: false
+
+env:
+  API_URL: http://102.208.104.204:3003/api
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+
+      - name: Installer les dépendances
+        run: flutter pub get
+
+      - name: Construire l'application web
+        run: flutter build web --release --dart-define=API_URL=${{ env.API_URL }}
+
+      - name: Préparer la connexion SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.SRV_SSH_KEY }}" > ~/.ssh/id_ci
+          chmod 600 ~/.ssh/id_ci
+          printf '%s\n' "${{ secrets.SRV_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Envoyer les fichiers sur le serveur
+        run: |
+          tar -C build/web -czf - . | ssh -i ~/.ssh/id_ci -o IdentitiesOnly=yes root@${{ secrets.SRV_HOST }} \
+            'mkdir -p /opt/urbasign-web/www-tala && find /opt/urbasign-web/www-tala -mindepth 1 -delete && tar -xzf - -C /opt/urbasign-web/www-tala'
