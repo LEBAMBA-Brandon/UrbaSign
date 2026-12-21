@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Politique de confidentialité – Mono</title>
+  <meta name="description" content="Politique de confidentialité de Mono, la carte publique des problèmes urbains signalés à Libreville.">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    /* Trois couleurs : vert (marque Mono), jaune (encadrés), rouge (alertes). */
+    :root {
+      --fond: #ffffff; --texte: #1c1b1f; --discret: #5f5f66;
+      --vert: #2e7d32; --vert-fond: #e8f5e9;
+      --jaune-fond: #fff8e1; --jaune-bord: #f9a825;
+      --bord: #dcdcdc;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fond: #121212; --texte: #ececec; --discret: #a8a8b0;
+        --vert: #81c784; --vert-fond: #1b3a1d;
+        --jaune-fond: #2e2600; --jaune-bord: #f9a825;
+        --bord: #3a3a3a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--fond); color: var(--texte);
+      font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    header { background: var(--vert); color: #fff; padding: 2rem 1rem; }
+    header div, main { max-width: 46rem; margin: 0 auto; }
+    header h1 { margin: 0; font-size: 1.6rem; }
+    header p { margin: .25rem 0 0; opacity: .9; }
+    main { padding: 1.5rem 1rem 3rem; }
+    h2 { color: var(--vert); font-size: 1.2rem; margin: 2rem 0 .5rem; }
+    a { color: var(--vert); }
+    .bref { background: var(--vert-fond); border-radius: .75rem; padding: 1rem 1.25rem; }
+    .bref ul { margin: 0; padding-left: 1.2rem; }
+    .note { background: var(--jaune-fond); border-left: 4px solid var(--jaune-bord); padding: .75rem 1rem; border-radius: .25rem; }
+    table { width: 100%; border-collapse: collapse; margin: .5rem 0; }
+    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--bord); vertical-align: top; }
+    .maj { color: var(--discret); font-size: .9rem; }
+    footer { color: var(--discret); font-size: .85rem; text-align: center; padding: 1rem; border-top: 1px solid var(--bord); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Politique de confidentialité de Mono</h1>
+      <p>La carte publique des problèmes urbains de Libreville</p>
+    </div>
+  </header>
+
+  <main>
+    <p class="maj">Dernière mise à jour : 21 décembre 2026</p>
+
+    <p>Mono permet de consulter sur une carte les problèmes urbains signalés à Libreville
+      (routes abîmées, déchets, éclairage…). Cette page explique quelles données l'application
+      utilise, et pourquoi.</p>
+
+    <section class="bref">
+      <h2>En bref</h2>
+      <ul>
+        <li>Mono fonctionne sans compte : nous ne vous demandons ni nom, ni e-mail, ni numéro de téléphone.</li>
+        <li>Votre position est facultative. Elle est utilisée sur votre téléphone et n'est pas envoyée à notre serveur.</li>
+        <li>L'application n'affiche pas de publicité et ne contient aucun outil de mesure d'audience.</li>
+        <li>Nous ne vendons aucune donnée.</li>
+      </ul>
+    </section>
+
+    <h2>Qui est responsable ?</h2>
+    <p>LEBAMBA Brandon, développeur de l'application, Libreville (Gabon).<br>
+      Contact : <a href="mailto:dametime0189@gmail.com">dametime0189@gmail.com</a></p>
+
+    <h2>Votre position</h2>
+    <p>Si vous touchez « Autour de moi », l'application demande l'autorisation d'utiliser votre
+      position. Elle sert à :</p>
+    <ul>
+      <li>centrer la carte sur vous ;</li>
+      <li>compter les signalements à moins de 500 mètres. Ce calcul est fait sur votre téléphone.</li>
+    </ul>
+    <p>Si vous avez déjà donné cette autorisation, l'application lit aussi votre position à
+      l'ouverture, pour afficher le point bleu. Elle ne la lit pas quand elle est fermée ou en
+      arrière-plan. Votre dernière position est gardée sur votre téléphone, pour ouvrir la carte
+      au bon endroit la fois suivante.</p>
+    <p>Vous pouvez refuser ou retirer cette autorisation dans les paramètres du téléphone : la carte,
+      la recherche et les filtres continuent de fonctionner.</p>
+
+    <h2>Données gardées sur votre téléphone</h2>
+    <table>
+      <tr><th>Donnée</th><th>Utilité</th></tr>
+      <tr><td>Dernière position connue</td><td>Ouvrir la carte au bon endroit</td></tr>
+      <tr><td>8 dernières recherches</td><td>Vous les proposer à nouveau</td></tr>
+      <tr><td>Thème choisi</td><td>Garder l'affichage clair ou sombre</td></tr>
+    </table>
+    <p>Vous pouvez effacer vos recherches dans l'application. Pour tout supprimer, effacez les
+      données de l'application dans les paramètres du téléphone, ou désinstallez-la.</p>
+
+    <h2>Données techniques envoyées par internet</h2>
+    <p>Pour fonctionner, l'application contacte deux services. Comme pour tout site web, ils
+      reçoivent votre adresse IP et des informations techniques sur la demande.</p>
+    <ul>
+      <li><strong>Notre serveur</strong>, pour charger les signalements et leurs photos. Il reçoit
+        aussi les filtres choisis, comme la catégorie ou le quartier. Il est hébergé par Contabo,
+        en Allemagne. Les journaux techniques servent uniquement à la maintenance et à la sécurité.</li>
+      <li><strong>OpenStreetMap</strong>, pour charger le fond de carte. Ce service reçoit les zones
+        de carte affichées. Sa politique :
+        <a href="https://osmfoundation.org/wiki/Privacy_Policy">osmfoundation.org/wiki/Privacy_Policy</a></li>
+    </ul>
+    <p>Les échanges avec ces deux services sont chiffrés (HTTPS).</p>
+
+    <h2>Données visibles dans les signalements</h2>
+    <p>Les signalements sont créés par des collecteurs avec l'application Tala. Mono affiche
+      publiquement la photo, le lieu, la description, la date, ainsi que le nom et le prénom
+      du collecteur.</p>
+    <p class="note">Si une photo ou un texte vous concerne, par exemple un visage ou une plaque
+      d'immatriculation, écrivez à <a href="mailto:dametime0189@gmail.com">dametime0189@gmail.com</a>
+      en indiquant le signalement concerné. Nous étudierons son retrait dans les meilleurs délais.</p>
+
+    <h2>Vos droits</h2>
+    <p>Conformément à la réglementation gabonaise sur la protection des données personnelles,
+      vous pouvez demander l'accès à vos données, leur correction ou leur suppression, et vous
+      opposer à leur utilisation. Écrivez à
+      <a href="mailto:dametime0189@gmail.com">dametime0189@gmail.com</a>. Vous pouvez aussi saisir
+      l'autorité gabonaise de protection des données personnelles.</p>
+
+    <h2>Enfants</h2>
+    <p>Mono ne demande ni compte ni identité. Elle n'est pas conçue spécialement pour les enfants.</p>
+
+    <h2>Modifications</h2>
+    <p>Si cette politique change, la nouvelle version sera publiée à cette adresse avec sa date
+      de mise à jour.</p>
+  </main>
+
+  <footer>Mono · UrbaSign · Libreville</footer>
+</body>
+</html>
