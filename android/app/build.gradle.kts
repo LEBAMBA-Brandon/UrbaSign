@@ -49,6 +49,10 @@ android {
                 storePassword = reglageCle("ANDROID_KEYSTORE_PASSWORD", "storePassword")
                 keyAlias = reglageCle("ANDROID_KEY_ALIAS", "keyAlias")
                 keyPassword = reglageCle("ANDROID_KEY_PASSWORD", "keyPassword")
+                // Signature v1 (JAR) en plus de v2 : certains stores (APKPure, Uptodown…)
+                // lisent le certificat dans META-INF et refusent l'APK sans elle.
+                enableV1Signing = true
+                enableV2Signing = true
             }
         }
     }
