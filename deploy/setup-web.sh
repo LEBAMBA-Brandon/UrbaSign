@@ -73,13 +73,20 @@ printf 'restrict,command="/usr/local/bin/urbasign-recevoir-web" %s\n' "$(cat "$C
 chown "$UTILISATEUR:$UTILISATEUR" "/home/$UTILISATEUR/.ssh/authorized_keys"
 chmod 600 "/home/$UTILISATEUR/.ssh/authorized_keys"
 
-PORT_SSH=$(sshd -T 2>/dev/null | awk '/^port / {print $2; exit}')
+# Lecture de la config SSH. « sshd -T » peut échouer (ex : Ubuntu récent, où le
+# dossier /run/sshd n'existe que pendant une connexion) : on ne bloque pas le script.
+install -d -m 755 /run/sshd 2>/dev/null || true
+CONFIG_SSH=$(sshd -T 2>/dev/null || true)
+# Here-strings (<<<) plutôt que des pipes : avec pipefail, un « grep -q » qui
+# s'arrête tôt peut faire échouer la commande précédente (SIGPIPE).
+PORT_SSH=$(awk '/^port / && !vu {print $2; vu=1}' <<<"$CONFIG_SSH")
 PORT_SSH="${PORT_SSH:-22}"
-if sshd -T 2>/dev/null | grep -qi '^allowusers'; then
-  if ! sshd -T 2>/dev/null | grep -i '^allowusers' | grep -qw "$UTILISATEUR"; then
-    echo "ATTENTION : AllowUsers est réglé dans la config SSH et n'inclut pas $UTILISATEUR."
-    echo "            Ajoutez-le, sinon GitHub Actions ne pourra pas se connecter."
-  fi
+if [[ -z $CONFIG_SSH ]]; then
+  echo "Config SSH illisible : port 22 supposé."
+elif grep -qi '^allowusers' <<<"$CONFIG_SSH" \
+  && ! grep -i '^allowusers' <<<"$CONFIG_SSH" | grep -qw "$UTILISATEUR"; then
+  echo "ATTENTION : AllowUsers est réglé dans la config SSH et n'inclut pas $UTILISATEUR."
+  echo "            Ajoutez-le, sinon GitHub Actions ne pourra pas se connecter."
 fi
 
 # -----------------------------------------------------------------------------
