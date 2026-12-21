@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Politique de confidentialité – Tala</title>
+  <meta name="description" content="Politique de confidentialité de Tala, l'application des collecteurs qui signalent les problèmes urbains à Libreville.">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    /* Trois couleurs : jaune (marque Tala), vert (titres et liens), rouge (alertes). */
+    :root {
+      --fond: #ffffff; --texte: #1c1b1f; --discret: #5f5f66;
+      --jaune: #f9a825; --sur-jaune: #3d2e00; --jaune-fond: #fff8e1;
+      --vert: #2e7d32; --rouge-bord: #c62828; --rouge-fond: #ffebee;
+      --bord: #dcdcdc;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fond: #121212; --texte: #ececec; --discret: #a8a8b0;
+        --jaune-fond: #2e2600; --vert: #81c784;
+        --rouge-fond: #3a1414; --bord: #3a3a3a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--fond); color: var(--texte);
+      font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    header { background: var(--jaune); color: var(--sur-jaune); padding: 2rem 1rem; }
+    header div, main { max-width: 46rem; margin: 0 auto; }
+    header h1 { margin: 0; font-size: 1.6rem; }
+    header p { margin: .25rem 0 0; }
+    main { padding: 1.5rem 1rem 3rem; }
+    h2 { color: var(--vert); font-size: 1.2rem; margin: 2rem 0 .5rem; }
+    a { color: var(--vert); }
+    .bref { background: var(--jaune-fond); border-radius: .75rem; padding: 1rem 1.25rem; }
+    .bref ul { margin: 0; padding-left: 1.2rem; }
+    .note { background: var(--rouge-fond); border-left: 4px solid var(--rouge-bord); padding: .75rem 1rem; border-radius: .25rem; }
+    table { width: 100%; border-collapse: collapse; margin: .5rem 0; }
+    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--bord); vertical-align: top; }
+    .maj { color: var(--discret); font-size: .9rem; }
+    footer { color: var(--discret); font-size: .85rem; text-align: center; padding: 1rem; border-top: 1px solid var(--bord); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Politique de confidentialité de Tala</h1>
+      <p>L'application des collecteurs qui signalent les problèmes urbains de Libreville</p>
+    </div>
+  </header>
+
+  <main>
+    <p class="maj">Dernière mise à jour : 21 décembre 2026</p>
+
+    <p>Tala est utilisée par des collecteurs et des administrateurs pour signaler et suivre les
+      problèmes urbains à Libreville (routes abîmées, déchets, éclairage…). Les comptes sont créés
+      par un administrateur. Cette page explique quelles données l'application utilise, et pourquoi.</p>
+
+    <section class="bref">
+      <h2>En bref</h2>
+      <ul>
+        <li>Votre position est lue uniquement quand vous créez un signalement, jamais en arrière-plan.</li>
+        <li>Les signalements (photo, lieu, description, nom et prénom de l'auteur) sont publiés dans l'application publique Mono.</li>
+        <li>L'application n'affiche pas de publicité et ne contient aucun outil de mesure d'audience.</li>
+        <li>Nous ne vendons ni ne cédons aucune donnée.</li>
+      </ul>
+    </section>
+
+    <h2>Qui est responsable ?</h2>
+    <p>LEBAMBA Brandon, développeur de l'application, Libreville (Gabon).<br>
+      Contact : <a href="mailto:dametime0189@gmail.com">dametime0189@gmail.com</a></p>
+
+    <h2>Données collectées</h2>
+    <table>
+      <tr><th>Donnée</th><th>Pourquoi</th></tr>
+      <tr><td>Votre compte : nom, prénom, adresse e-mail, mot de passe</td>
+        <td>Vous identifier. Le mot de passe est enregistré chiffré : personne ne peut le lire.</td></tr>
+      <tr><td>Vos signalements : photo, position GPS, catégorie, gravité, quartier, description, date</td>
+        <td>Localiser précisément les problèmes et permettre aux services concernés de les traiter.</td></tr>
+    </table>
+
+    <h2>Votre position et vos photos</h2>
+    <p>La position du téléphone est lue <strong>uniquement</strong> quand vous créez un signalement
+      ou appuyez sur « GPS ». L'application ne suit pas vos déplacements.</p>
+    <p>Les photos sont prises avec l'appareil photo ou choisies dans votre galerie, au moment où vous
+      les ajoutez à un signalement. L'application n'accède à aucune autre photo.</p>
+    <p>Vous pouvez refuser ou retirer l'autorisation de localisation dans les paramètres du téléphone ;
+      vous pourrez alors choisir le quartier à la main.</p>
+
+    <h2>Qui peut voir ces données ?</h2>
+    <ul>
+      <li>Les administrateurs voient les comptes et tous les signalements.</li>
+      <li>Les signalements sont publiés dans l'application de consultation Mono pour informer les
+        habitants, avec le nom et le prénom de leur auteur.</li>
+      <li>Vos données ne sont ni vendues ni cédées à des tiers.</li>
+    </ul>
+    <p class="note">Avant de prendre une photo, évitez de cadrer des visages ou des plaques
+      d'immatriculation : elle sera visible publiquement. Si une photo vous concerne, écrivez à
+      <a href="mailto:dametime0189@gmail.com">dametime0189@gmail.com</a>.</p>
+
+    <h2>Où sont gardées les données ?</h2>
+    <ul>
+      <li><strong>Sur notre serveur</strong>, hébergé par Contabo, en Allemagne : comptes,
+        signalements et photos. Les journaux techniques servent uniquement à la maintenance et à la sécurité.</li>
+      <li><strong>Sur votre téléphone</strong> : votre session (pour ne pas retaper votre mot de passe),
+        votre dernier e-mail et votre dernier quartier utilisés, et vos réglages (thème, notifications).
+        La session est effacée à la déconnexion ; le reste est effacé en désinstallant l'application.</li>
+    </ul>
+    <p>Le fond de carte est chargé depuis OpenStreetMap, qui reçoit votre adresse IP et les zones
+      de carte affichées. Sa politique :
+      <a href="https://osmfoundation.org/wiki/Privacy_Policy">osmfoundation.org/wiki/Privacy_Policy</a>.
+      Tous les échanges sont chiffrés (HTTPS).</p>
+
+    <h2>Vos droits</h2>
+    <ul>
+      <li>Vous pouvez consulter et corriger vos informations dans Profil → « Modifier mes informations ».</li>
+      <li>Pour supprimer votre compte et vos données, adressez-vous à votre administrateur ou écrivez à
+        <a href="mailto:dametime0189@gmail.com">dametime0189@gmail.com</a>.</li>
+      <li>Ces droits s'exercent conformément à la réglementation gabonaise sur la protection des
+        données personnelles. Vous pouvez aussi saisir l'autorité gabonaise compétente.</li>
+    </ul>
+
+    <h2>Enfants</h2>
+    <p>Tala est réservée aux collecteurs et administrateurs dont le compte a été créé par un
+      administrateur. Elle n'est pas destinée aux enfants.</p>
+
+    <h2>Modifications</h2>
+    <p>Si cette politique change, la nouvelle version sera publiée à cette adresse avec sa date
+      de mise à jour.</p>
+  </main>
+
+  <footer>Tala · UrbaSign · Libreville</footer>
+</body>
+</html>
