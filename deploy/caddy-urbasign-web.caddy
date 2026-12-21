@@ -1,0 +1,37 @@
+# Sites web Flutter de Tala et Mono, servis par Caddy sur le VPS.
+# __DOMAINE_TALA__ et __DOMAINE_MONO__ sont remplacés par setup-web.sh.
+# Les fichiers sont envoyés par GitHub Actions (utilisateur webci, voir recevoir-web.sh).
+# Caddy obtient et renouvelle seul les certificats HTTPS.
+
+(site_flutter) {
+	encode zstd gzip
+
+	# Fichiers cachés jamais servis.
+	@caches path /.*
+	respond @caches 404
+
+	# Fichiers qui changent à chaque version : toujours revalidés par le navigateur,
+	# sinon les utilisateurs garderaient l'ancienne version de l'app.
+	@a_revalider path / /index.html /flutter_bootstrap.js /flutter_service_worker.js /version.json /manifest.json
+	header @a_revalider Cache-Control "no-cache"
+
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	# Les liens directs (ex : /signalement/5) sont gérés par le routeur de l'app.
+	try_files {path} /index.html
+	file_server
+}
+
+__DOMAINE_TALA__ {
+	root * /var/www/urbasign-web/tala
+	import site_flutter
+}
+
+__DOMAINE_MONO__ {
+	root * /var/www/urbasign-web/mono
+	import site_flutter
+}

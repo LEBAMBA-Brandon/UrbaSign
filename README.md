@@ -124,6 +124,20 @@ Ne lance pas `php artisan migrate:fresh --seed` en production : `migrate:fresh`
 efface les tables et les données existantes, et le seeder crée un compte de test
 avec un mot de passe connu.
 
+### Sites web Tala et Mono sur le VPS
+
+Certains fournisseurs internet au Gabon n'arrivent pas à joindre Vercel. Les deux sites web sont donc aussi servis par Caddy sur le VPS :
+`https://tala.77-216-241-18.sslip.io` et `https://mono.77-216-241-18.sslip.io`.
+
+Installation (une fois, sur le VPS, après `setup-vps.sh`) :
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/LEBAMBA-Brandon/UrbaSign/api-laravel/deploy/setup-web.sh
+sudo bash setup-web.sh
+```
+
+Le script affiche deux valeurs à enregistrer dans les secrets GitHub : `VPS_WEB_SSH_KEY` et `VPS_WEB_KNOWN_HOSTS`. Ensuite, chaque push sur `tala` ou `mono` copie le site sur le VPS. La clé SSH de GitHub ne peut lancer qu'une commande, `urbasign-recevoir-web` ([deploy/recevoir-web.sh](deploy/recevoir-web.sh)), qui remplace uniquement les fichiers du site.
+
 ## Documentation de l'API
 
 - **Swagger** : `http://localhost:8000/docs/api` (serveur lancé, `APP_ENV=local`)
