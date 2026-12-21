@@ -40,6 +40,29 @@ jobs:
       - name: Construire l'application Web
         run: flutter build web
 
+      # Copie du site sur le VPS (joignable depuis le Gabon, contrairement à Vercel
+      # chez certains fournisseurs). La clé SSH ne peut lancer qu'une commande :
+      # urbasign-recevoir-web (voir deploy/setup-web.sh, branche api-laravel).
+      - name: Déployer le web sur le VPS
+        if: github.event_name == 'push'
+        env:
+          CLE_SSH: ${{ secrets.VPS_WEB_SSH_KEY }}
+          HOTES_CONNUS: ${{ secrets.VPS_WEB_KNOWN_HOSTS }}
+          PORT_SSH: ${{ vars.VPS_WEB_SSH_PORT || '22' }}
+        run: |
+          if [ -z "$CLE_SSH" ] || [ -z "$HOTES_CONNUS" ]; then
+            echo "::warning::Secrets VPS_WEB_SSH_KEY / VPS_WEB_KNOWN_HOSTS absents : site non envoyé sur le VPS."
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CLE_SSH" > ~/.ssh/web_vps
+          chmod 600 ~/.ssh/web_vps
+          printf '%s\n' "$HOTES_CONNUS" > ~/.ssh/known_hosts
+          tar -C build/web -czf - . | ssh -i ~/.ssh/web_vps -p "$PORT_SSH" \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes webci@77.216.241.18 mono
+          # Vérification : la page de confidentialité doit répondre.
+          curl -fsS --retry 3 --retry-delay 5 -o /dev/null https://mono.77-216-241-18.sslip.io/confidentialite.html
+
       - name: Déployer le web sur Vercel (production)
         if: github.event_name == 'push'
         env:
